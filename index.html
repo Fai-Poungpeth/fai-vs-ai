@@ -338,9 +338,7 @@
     <p class="subtitle">Powered by fine-tuned RoBERTa · predictions update as you type</p>
 
     <div class="token-panel" id="token-panel">
-      <label>Hugging Face model ID</label>
-      <input id="model-input" type="text" placeholder="your-username/your-model-name" spellcheck="false"/>
-      <label>HF token <span style="color:#c4b8d9">(optional — higher rate limits)</span></label>
+      <label>HF token <span style="color:#c4b8d9">(optional — increases rate limits)</span></label>
       <div class="token-row">
         <input id="token-input" type="password" placeholder="hf_…" spellcheck="false"/>
         <button class="token-save" id="token-save">Save</button>
@@ -358,30 +356,22 @@
 
   <script>
     // ── Config ────────────────────────────────────────────────────────────────
-    const STORAGE_MODEL = 'hf_model_id';
+    const HF_MODEL = 'FaiPoungpeth/huma-vs-ai-roberta';
     const STORAGE_TOKEN = 'hf_token';
 
-    function getModel() { return localStorage.getItem(STORAGE_MODEL) || ''; }
     function getToken() { return localStorage.getItem(STORAGE_TOKEN) || ''; }
 
     // ── Settings panel ────────────────────────────────────────────────────────
-    const panel       = document.getElementById('token-panel');
-    const toggleBtn   = document.getElementById('settings-toggle');
-    const modelInput  = document.getElementById('model-input');
-    const tokenInput  = document.getElementById('token-input');
-    const saveBtn     = document.getElementById('token-save');
+    const panel      = document.getElementById('token-panel');
+    const toggleBtn  = document.getElementById('settings-toggle');
+    const tokenInput = document.getElementById('token-input');
+    const saveBtn    = document.getElementById('token-save');
 
     toggleBtn.addEventListener('click', () => panel.classList.toggle('open'));
 
-    // Pre-fill from storage
-    modelInput.value = getModel();
     tokenInput.value = getToken();
 
-    // Open panel automatically if model not configured yet
-    if (!getModel()) panel.classList.add('open');
-
     saveBtn.addEventListener('click', () => {
-      localStorage.setItem(STORAGE_MODEL, modelInput.value.trim());
       localStorage.setItem(STORAGE_TOKEN, tokenInput.value.trim());
       panel.classList.remove('open');
     });
@@ -407,20 +397,13 @@
     });
 
     async function runPredict(text) {
-      const modelId = getModel();
-      if (!modelId) {
-        result.classList.remove('loading');
-        result.innerHTML = '<p class="placeholder-text">Open ⚙️ settings and enter your HF model ID first.</p>';
-        return;
-      }
-
       const headers = { 'Content-Type': 'application/json' };
       const token = getToken();
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       try {
         const res = await fetch(
-          `https://api-inference.huggingface.co/models/${modelId}`,
+          `https://api-inference.huggingface.co/models/${HF_MODEL}`,
           { method: 'POST', headers, body: JSON.stringify({ inputs: text }) }
         );
 
